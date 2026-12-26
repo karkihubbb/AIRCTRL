@@ -91,13 +91,13 @@ h1 em{font-style:normal;color:var(--red)}
 <main>
   <section class="intro">
     <div><div class="kicker">A new input, already in your hands</div><h1>Move beyond<br>the <em>mouse.</em></h1><p class="intro-copy">A camera-based gesture interface designed for connected devices. Use one shared set of hand movements, with a native companion translating gestures into actions supported by each operating system.</p></div>
-    <div class="version">AIRCTRL / CROSS-PLATFORM INPUT<br><span id="versionDevice">AUTO DEVICE CAMERA</span><br>BUILD 0.4</div>
+    <div class="version">AIRCTRL / CROSS-PLATFORM INPUT<br>AUTOMATIC CAMERA INPUT<br>BUILD 0.4</div>
   </section>
   <section class="workspace">
     <div class="camera-panel">
       <div class="panel-head"><span class="section-label">Live device camera</span><span class="cam-index" id="deviceLabel">DETECTING DEVICE</span></div>
       <div class="camera-window">
-        <div class="camera-empty" id="placeholder"><div class="symbol">⌁</div><strong>Waiting for your hand</strong><p>Enable the camera on this device and hold one hand in view. AIRCTRL uses this device’s camera; the feed stays in this browser.</p></div>
+        <div class="camera-empty" id="placeholder"><div class="symbol">⌁</div><strong>Waiting for your hand</strong><p>AIRCTRL automatically uses the camera on whichever device is running it. No device selector or camera switching menu.</p></div>
         <video id="video" playsinline muted></video><canvas id="overlay"></canvas>
       </div>
       <div class="camera-controls">
@@ -139,8 +139,7 @@ import {HandLandmarker,FilesetResolver} from "https://cdn.jsdelivr.net/npm/@medi
 const $=s=>document.querySelector(s);
 const video=$("#video"),canvas=$("#overlay"),ctx=canvas.getContext("2d"),startBtn=$("#start"),statusEl=$("#status"),gestureEl=$("#gestureNow"),cursor=$("#handCursor"),errorBox=$("#errorBox"),liveDot=$("#liveDot");
 let landmarker=null,stream=null,running=false,lastVideoTime=-1,pinchWas=false,lastScrollY=null,lastClick=0,smooth={x:.5,y:.5},clicks=0,raf=0;
-function detectDevice(){const ua=navigator.userAgent||"";if(/iPad|Tablet|PlayBook|Silk/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua)))return "TABLET";if(/iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua))return "PHONE";return "LAPTOP / DESKTOP";}
-const activeDevice=detectDevice();$("#deviceLabel").textContent=activeDevice+" CAMERA";$("#versionDevice").textContent=activeDevice+" CAMERA AUTO-SELECTED";
+
 let desktopSocket=null,desktopReady=false;
 const bridgeStatus=$("#bridgeStatus"),bridgeToken=$("#bridgeToken"),bridgeConnect=$("#bridgeConnect");
 function desktopSend(action,extra={}){if(desktopReady&&desktopSocket?.readyState===WebSocket.OPEN)desktopSocket.send(JSON.stringify({action,...extra}))}
