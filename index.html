@@ -1,23 +1,212 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIRCTRL — Hand-controlled web interface</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f1ec">
+<title>AIRCTRL — Gesture interface</title>
 <style>
-:root{--ink:#17221d;--muted:#69756e;--line:#dce3dc;--paper:#f4f6f1;--lime:#c8f36b;--green:#263c30}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw;background:#fbfcf9}.brand{font-weight:850;letter-spacing:-.06em;font-size:22px}.brand span{color:#739a39}.tag,.eyebrow{font-size:11px;letter-spacing:.14em;color:var(--muted)}main{max-width:1200px;margin:auto;padding:42px 5vw 70px}.top{display:flex;justify-content:space-between;gap:24px;align-items:end;margin-bottom:28px}h1{font-size:clamp(40px,7vw,76px);letter-spacing:-.075em;line-height:.94;margin:12px 0;max-width:750px}.sub{color:var(--muted);max-width:580px}.status{border:1px solid var(--line);border-radius:99px;padding:9px 13px;background:white;font-size:12px}.layout{display:grid;grid-template-columns:1.5fr .8fr;gap:18px}.stage{background:#142019;border-radius:18px;padding:16px;color:white}.stagehead,.stagefoot,.demohead{display:flex;justify-content:space-between;align-items:center;gap:12px}.stagehead{font-size:11px;letter-spacing:.12em;color:#c3d0c4;margin:2px 2px 13px}.video-wrap{position:relative;background:#0c1510;border-radius:12px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}#overlay{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none}.placeholder{text-align:center;color:#c4d0c4;padding:20px}.placeholder strong{display:block;color:white;font-size:19px;margin:9px 0}button{border:0;border-radius:9px;padding:12px 16px;font:700 13px system-ui;cursor:pointer;background:var(--lime);color:#182219}.panel,.demo{background:white;border:1px solid var(--line);border-radius:18px;padding:20px}.panel h2{font-size:18px;margin:0 0 5px}.muted{color:var(--muted);font-size:12px}.gesture{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #edf0eb}.gesture:last-child{border:0}.gicon{width:37px;height:37px;border-radius:10px;background:#edf2e8;display:grid;place-items:center;font-size:18px}.gesture b{font-size:13px;display:block}.gesture small{color:var(--muted);font-size:11px}.note{margin-top:15px;padding:12px;background:#edf3e8;border-radius:10px;color:#50634a;font-size:12px}.demo{margin-top:18px}.demoarea{height:170px;margin-top:14px;border-radius:12px;border:1px dashed #cbd5c9;background:repeating-linear-gradient(0deg,#f8faf6,#f8faf6 29px,#edf1e9 30px);position:relative;overflow:hidden;display:grid;place-items:center;color:#89948b;font-size:12px}.demoarea button{position:absolute;bottom:12px;right:12px;background:#253a2c;color:white}footer{margin-top:26px;color:#7a857d;font-size:11px;display:flex;justify-content:space-between}#handCursor{position:fixed;width:22px;height:22px;border:2px solid #8bbd42;border-radius:50%;z-index:20;pointer-events:none;display:none;transform:translate(-50%,-50%);box-shadow:0 0 0 7px #b9e27a33}#handCursor.clicking{background:#c8f36b}@media(max-width:800px){.top{display:block}.status{display:inline-block;margin-top:15px}.layout{grid-template-columns:1fr}}
-</style></head><body>
-<header><div class="brand">AIR<span>CTRL</span></div><div class="tag">BROWSER GESTURE EXPERIMENT / 001</div></header>
-<main><section class="top"><div><div class="eyebrow">A DIFFERENT WAY TO INTERACT</div><h1>Your hand is the controller.</h1><div class="sub">Use your webcam to move around this page, click elements and scroll without touching your mouse. Everything runs locally in your browser.</div></div><div class="status" id="status">● NOT CONNECTED</div></section>
-<section class="layout"><div class="stage"><div class="stagehead"><span>01 / CAMERA INPUT</span><span id="fps">AWAITING CAMERA</span></div><div class="video-wrap"><div class="placeholder" id="placeholder"><div style="font-size:34px">⌁</div><strong>Camera feed will appear here</strong><span>Allow camera access to begin hand tracking.</span></div><video id="video" playsinline></video><canvas id="overlay"></canvas></div><div class="stagefoot"><div><div style="font-size:10px;color:#9cad9f;letter-spacing:.12em">DETECTED GESTURE</div><strong id="gestureNow">—</strong></div><button id="start">Enable camera</button></div></div>
-<aside class="panel"><div class="eyebrow">02 / GESTURE MAP</div><h2>Four simple controls.</h2><p class="muted">Keep your hand visible and face your palm toward the camera.</p><div class="gesture"><div class="gicon">☝</div><div><b>Index finger</b><small>Move the page pointer</small></div></div><div class="gesture"><div class="gicon">👌</div><div><b>Thumb + index pinch</b><small>Click the item under pointer</small></div></div><div class="gesture"><div class="gicon">✌</div><div><b>Two fingers</b><small>Move hand up/down to scroll</small></div></div><div class="gesture"><div class="gicon">✊</div><div><b>Closed fist</b><small>Pause all gesture actions</small></div></div><div class="note">Camera processing stays in this browser tab. This prototype controls this webpage only, not other desktop apps.</div></aside></section>
-<section class="demo"><div class="demohead"><div><div class="eyebrow">03 / INTERACTION TEST</div><h2 style="margin:5px 0 0">Try controlling this page.</h2></div><div class="muted" id="demoHint">Start camera to test</div></div><div class="demoarea" id="demoarea"><span>Move the green pointer here, then pinch to press the button.</span><button id="testButton">Test click</button></div><p class="muted" id="clickResult">Click count: 0</p></section><footer><span>AIRCTRL / WEB PROTOTYPE</span><span>Local camera processing · No account required</span></footer></main><div id="handCursor"></div>
+:root{--paper:#f2f1ec;--white:#fbfaf7;--ink:#20231f;--muted:#777b73;--line:#d9d8d0;--acid:#d6ff62;--red:#f05b42;--night:#171b18;--soft:#e8e7df}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit}
+.topbar{height:66px;padding:0 clamp(18px,4vw,64px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--paper)}
+.wordmark{font-size:21px;font-weight:900;letter-spacing:-1.6px}.wordmark span{color:var(--red)}
+.topmeta{display:flex;align-items:center;gap:22px;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.live{display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;border-radius:50%;background:#a3a49b}.dot.on{background:#80a82e;box-shadow:0 0 0 4px #80a82e22}
+main{max-width:1500px;margin:auto;padding:clamp(26px,4vw,58px) clamp(18px,4vw,64px) 42px}
+.intro{display:grid;grid-template-columns:1fr auto;align-items:end;gap:30px;margin-bottom:32px}
+.kicker,.section-label{font-size:10px;font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(43px,7.1vw,94px);line-height:.88;letter-spacing:-.085em;font-weight:820;margin:15px 0 17px;max-width:850px}
+h1 em{font-style:normal;color:var(--red)}
+.intro-copy{max-width:510px;font-size:14px;line-height:1.65;color:#656960;margin:0}
+.version{font-size:11px;line-height:1.7;text-align:right;color:var(--muted);white-space:nowrap}
+.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.75fr);gap:14px;align-items:stretch}
+.camera-panel{background:var(--night);color:#f5f4ed;padding:17px;border-radius:5px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.panel-head .section-label{color:#a7aaa1}
+.cam-index{font-size:10px;letter-spacing:.13em;color:#9da197}
+.camera-window{position:relative;background:#0d100e;overflow:hidden;aspect-ratio:16/10;display:grid;place-items:center;min-height:220px}
+#video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
+#overlay{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none}
+.camera-empty{text-align:center;padding:25px;color:#a7aaa1;max-width:340px}
+.camera-empty .symbol{font-size:36px;color:var(--acid);line-height:1}
+.camera-empty strong{display:block;color:#f4f3ec;font-size:17px;letter-spacing:-.03em;margin:13px 0 6px}
+.camera-empty p{font-size:12px;line-height:1.6;margin:0}
+.camera-controls{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:15px}
+.detected{display:flex;flex-direction:column;gap:4px;min-width:0}
+.detected small{font-size:9px;letter-spacing:.15em;color:#969b91}
+.detected strong{font-size:14px;letter-spacing:-.02em}
+.primary{border:0;background:var(--acid);color:#171b18;padding:13px 18px;font-size:12px;font-weight:800;cursor:pointer;border-radius:2px;white-space:nowrap;transition:transform .18s,background .18s}
+.primary:hover{transform:translateY(-2px);background:#e3ff91}
+.primary:disabled{opacity:.55;cursor:wait;transform:none}
+.side{display:flex;flex-direction:column;gap:14px}
+.gesture-panel,.readout{background:var(--white);border:1px solid var(--line);padding:19px}
+.side-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px}
+.side-title h2{font-size:18px;letter-spacing:-.045em;margin:0}
+.side-title span{font-size:10px;color:var(--muted)}
+.side-intro{font-size:11px;line-height:1.55;color:var(--muted);margin:0 0 12px}
+.gesture-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #e9e8e1}
+.gesture-icon{height:30px;width:30px;display:grid;place-items:center;background:var(--soft);font-size:17px}
+.gesture-row b{font-size:12px;display:block;letter-spacing:-.015em}
+.gesture-row small{font-size:10px;color:var(--muted)}
+.gesture-key{font-size:9px;color:#85887f;letter-spacing:.08em}
+.readout{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:145px}
+.readout-top{display:flex;justify-content:space-between;align-items:center}
+.readout-value{font-size:clamp(24px,3vw,38px);font-weight:820;letter-spacing:-.07em;margin:13px 0 3px}
+.readout-note{font-size:11px;color:var(--muted);line-height:1.5}
+.readout-mark{font-size:25px;color:var(--red)}
+.test-section{margin-top:14px;background:#e8e7df;padding:19px;display:grid;grid-template-columns:1fr minmax(230px,.7fr);gap:22px;align-items:center}
+.test-section h2{font-size:23px;letter-spacing:-.06em;margin:6px 0}
+.test-section p{font-size:12px;color:#666a62;line-height:1.6;margin:0;max-width:480px}
+.test-zone{min-height:105px;border:1px dashed #b9b9ae;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;background:#f4f3ee}
+.test-zone span{font-size:11px;color:#777b73}
+.test-button{border:0;background:var(--ink);color:white;padding:12px 15px;font-size:11px;font-weight:750;cursor:pointer;white-space:nowrap;border-radius:2px}
+.test-button:active{background:var(--red)}
+#clickResult{font-size:10px;color:#6f746b;margin-top:8px}
+.footer{display:flex;justify-content:space-between;gap:15px;margin-top:25px;padding-top:13px;border-top:1px solid var(--line);font-size:9px;letter-spacing:.1em;color:#85877f;text-transform:uppercase}
+#handCursor{position:fixed;width:19px;height:19px;border:2px solid var(--red);border-radius:50%;z-index:9999;pointer-events:none;display:none;transform:translate(-50%,-50%);box-shadow:0 0 0 5px #f05b4226}
+#handCursor.clicking{background:var(--acid);border-color:var(--acid);box-shadow:0 0 0 7px #d6ff6240}
+.error{display:none;margin-top:10px;padding:10px 12px;background:#3a211d;color:#ffd2c9;font-size:11px;line-height:1.5}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.readout{min-height:0}.intro{grid-template-columns:1fr}.version{display:none}}
+@media(max-width:560px){.topbar{height:57px}.topmeta{font-size:8px;gap:10px}.topmeta .edition{display:none}main{padding-top:28px}.intro{margin-bottom:22px}h1{font-size:clamp(43px,14vw,68px)}.intro-copy{font-size:13px}.camera-panel{padding:11px}.camera-window{aspect-ratio:4/3;min-height:190px}.camera-controls{align-items:flex-end}.primary{padding:12px 13px;font-size:11px}.side{grid-template-columns:1fr}.gesture-panel,.readout{padding:16px}.readout{min-height:125px}.test-section{grid-template-columns:1fr;gap:14px;padding:16px}.test-zone{min-height:88px}.footer{font-size:8px;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wordmark">AIR<span>CTRL</span></div>
+  <div class="topmeta"><span class="edition">INTERACTION STUDY / 001</span><span class="live"><i class="dot" id="liveDot"></i><span id="status">CAMERA OFFLINE</span></span></div>
+</header>
+<main>
+  <section class="intro">
+    <div><div class="kicker">A new input, already in your hands</div><h1>Move beyond<br>the <em>mouse.</em></h1><p class="intro-copy">A camera-based gesture interface. Use natural hand movements to navigate, scroll and activate controls on this page — no extra hardware required.</p></div>
+    <div class="version">AIRCTRL / WEB EXPERIMENT<br>CAMERA-BASED INPUT<br>BUILD 0.2</div>
+  </section>
+  <section class="workspace">
+    <div class="camera-panel">
+      <div class="panel-head"><span class="section-label">Live camera feed</span><span class="cam-index">01 — INPUT</span></div>
+      <div class="camera-window">
+        <div class="camera-empty" id="placeholder"><div class="symbol">⌁</div><strong>Waiting for your hand</strong><p>Enable the camera and hold one hand in view. Your camera feed stays in this browser.</p></div>
+        <video id="video" playsinline muted></video><canvas id="overlay"></canvas>
+      </div>
+      <div class="camera-controls">
+        <div class="detected"><small>CURRENT GESTURE</small><strong id="gestureNow">No input</strong></div>
+        <button class="primary" id="start">Enable camera ↗</button>
+      </div>
+      <div class="error" id="errorBox" role="alert"></div>
+    </div>
+    <aside class="side">
+      <div class="gesture-panel">
+        <div class="side-title"><h2>Gesture language</h2><span>02 — CONTROLS</span></div>
+        <p class="side-intro">Four movements. No menus to learn.</p>
+        <div class="gesture-row"><div class="gesture-icon">☝</div><div><b>Point</b><small>Move the page cursor</small></div><span class="gesture-key">MOVE</span></div>
+        <div class="gesture-row"><div class="gesture-icon">👌</div><div><b>Pinch</b><small>Activate the target</small></div><span class="gesture-key">CLICK</span></div>
+        <div class="gesture-row"><div class="gesture-icon">✌</div><div><b>Two fingers</b><small>Scroll the page</small></div><span class="gesture-key">SCROLL</span></div>
+        <div class="gesture-row"><div class="gesture-icon">✊</div><div><b>Fist</b><small>Pause gesture input</small></div><span class="gesture-key">PAUSE</span></div>
+      </div>
+      <div class="readout">
+        <div class="readout-top"><span class="section-label">System note / 03</span><span class="readout-mark">↗</span></div>
+        <div><div class="readout-value">Web only.</div><div class="readout-note">This version controls elements and scrolling inside this website. It cannot operate other phone apps or system settings.</div></div>
+      </div>
+    </aside>
+  </section>
+  <section class="test-section">
+    <div><div class="section-label">04 — Calibration target</div><h2>Give it a try.</h2><p>Move the red pointer onto the test control, then pinch your thumb and index finger. The counter should respond to your gesture.</p><div id="clickResult">Activation count: 0</div></div>
+    <div class="test-zone"><span>Target area / interact</span><button class="test-button" id="testButton">Test activation ↗</button></div>
+  </section>
+  <footer class="footer"><span>AIRCTRL — Gesture interface</span><span>Local camera processing · No account</span><span>Prototype / 2026</span></footer>
+</main>
+<div id="handCursor"></div>
 <script type="module">
 import {HandLandmarker,FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
-const video=document.querySelector('#video'),canvas=document.querySelector('#overlay'),ctx=canvas.getContext('2d'),startBtn=document.querySelector('#start'),statusEl=document.querySelector('#status'),gestureEl=document.querySelector('#gestureNow'),cursor=document.querySelector('#handCursor');
-let landmarker,stream,running=false,lastVideoTime=-1,pinchWas=false,lastScrollY=null,lastClick=0,smooth={x:.5,y:.5},clicks=0;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),up=(lm,t,p)=>lm[t].y<lm[p].y,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function draw(lm){ctx.clearRect(0,0,canvas.width,canvas.height);const links=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];ctx.lineWidth=3;ctx.strokeStyle='#c8f36b';ctx.fillStyle='#f5ffe8';for(const [a,b] of links){ctx.beginPath();ctx.moveTo(lm[a].x*canvas.width,lm[a].y*canvas.height);ctx.lineTo(lm[b].x*canvas.width,lm[b].y*canvas.height);ctx.stroke()}for(const p of lm){ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,3.2,0,Math.PI*2);ctx.fill()}}
-function pointer(x,y){const r=video.getBoundingClientRect(),px=r.left+(1-x)*r.width,py=r.top+y*r.height;cursor.style.display='block';cursor.style.left=px+'px';cursor.style.top=py+'px';return{px,py}}
-function clickAt(x,y){const el=document.elementFromPoint(x,y);if(el&&el!==cursor&&!el.closest('video,canvas'))el.click()}
-async function boot(){startBtn.disabled=true;startBtn.textContent='Starting…';try{const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');landmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1});stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false});video.srcObject=stream;await video.play();video.style.display='block';document.querySelector('#placeholder').style.display='none';canvas.width=640;canvas.height=480;running=true;statusEl.textContent='● CAMERA ACTIVE';statusEl.style.color='#4d792b';startBtn.textContent='Stop camera';startBtn.disabled=false;startBtn.onclick=stop;document.querySelector('#demoHint').textContent='Hand tracking active';requestAnimationFrame(loop)}catch(e){console.error(e);statusEl.textContent='● CAMERA ERROR';startBtn.disabled=false;startBtn.textContent='Try again';alert('Could not start camera or hand tracking. Use HTTPS or localhost, allow camera permission, then try again.\n\n'+e.message)}}
-function stop(){running=false;if(stream)stream.getTracks().forEach(t=>t.stop());if(landmarker)landmarker.close();video.srcObject=null;video.style.display='none';document.querySelector('#placeholder').style.display='block';ctx.clearRect(0,0,canvas.width,canvas.height);cursor.style.display='none';statusEl.textContent='● NOT CONNECTED';statusEl.style.color='';gestureEl.textContent='—';startBtn.textContent='Enable camera';startBtn.onclick=boot;document.querySelector('#demoHint').textContent='Start camera to test'}
-function loop(){if(!running)return;if(video.currentTime!==lastVideoTime){const result=landmarker.detectForVideo(video,performance.now());lastVideoTime=video.currentTime;if(result.landmarks?.length){const lm=result.landmarks[0];draw(lm);const fingers=[up(lm,8,6),up(lm,12,10),up(lm,16,14),up(lm,20,18)],fist=!fingers.some(Boolean),two=fingers[0]&&fingers[1]&&!fingers[2]&&!fingers[3],pinch=dist(lm[4],lm[8])<.045&&!fist;if(fist){gestureEl.textContent='PAUSED';lastScrollY=null;pinchWas=false;cursor.classList.remove('clicking')}else if(two){gestureEl.textContent='SCROLL';lastScrollY=lastScrollY??lm[8].y;const dy=lastScrollY-lm[8].y;if(Math.abs(dy)>.008)window.scrollBy(0,dy*950);lastScrollY=lm[8].y;pinchWas=false}else{lastScrollY=null;gestureEl.textContent=pinch?'PINCH / CLICK':'MOVE POINTER';smooth.x+=(lm[8].x-smooth.x)*.35;smooth.y+=(lm[8].y-smooth.y)*.35;const p=pointer(smooth.x,smooth.y);if(pinch){cursor.classList.add('clicking');if(!pinchWas&&performance.now()-lastClick>500){clickAt(p.px,p.py);lastClick=performance.now()}pinchWas=true}else{cursor.classList.remove('clicking');pinchWas=false}}}else{gestureEl.textContent='NO HAND';ctx.clearRect(0,0,canvas.width,canvas.height);cursor.style.display='none'}}requestAnimationFrame(loop)}
-startBtn.onclick=boot;document.querySelector('#testButton').addEventListener('click',()=>{clicks++;document.querySelector('#clickResult').textContent='Click count: '+clicks+' — gesture click works!'});
-</script></body></html>
+const $=s=>document.querySelector(s);
+const video=$("#video"),canvas=$("#overlay"),ctx=canvas.getContext("2d"),startBtn=$("#start"),statusEl=$("#status"),gestureEl=$("#gestureNow"),cursor=$("#handCursor"),errorBox=$("#errorBox"),liveDot=$("#liveDot");
+let landmarker=null,stream=null,running=false,lastVideoTime=-1,pinchWas=false,lastScrollY=null,lastClick=0,smooth={x:.5,y:.5},clicks=0,raf=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const isUp=(lm,tip,pip)=>lm[tip].y<lm[pip].y;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function draw(lm){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ const links=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+ ctx.lineWidth=2.5;ctx.strokeStyle="#d6ff62";ctx.fillStyle="#fbfaf7";
+ for(const [a,b] of links){ctx.beginPath();ctx.moveTo(lm[a].x*canvas.width,lm[a].y*canvas.height);ctx.lineTo(lm[b].x*canvas.width,lm[b].y*canvas.height);ctx.stroke()}
+ for(const p of lm){ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,3,0,Math.PI*2);ctx.fill()}
+}
+function movePointer(x,y){
+ const px=clamp((1-x)*window.innerWidth,8,window.innerWidth-8);
+ const py=clamp(y*window.innerHeight,8,window.innerHeight-8);
+ cursor.style.display="block";cursor.style.left=px+"px";cursor.style.top=py+"px";
+ return {px,py};
+}
+function clickAt(x,y){
+ const el=document.elementFromPoint(x,y);
+ if(el&&el!==cursor&&!el.closest("video,canvas")&&!el.disabled)el.click();
+}
+async function makeLandmarker(vision){
+ const base={modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"};
+ try{return await HandLandmarker.createFromOptions(vision,{baseOptions:{...base,delegate:"GPU"},runningMode:"VIDEO",numHands:1})}
+ catch(gpuError){console.warn("GPU delegate unavailable; retrying with CPU.",gpuError);return await HandLandmarker.createFromOptions(vision,{baseOptions:{...base,delegate:"CPU"},runningMode:"VIDEO",numHands:1})}
+}
+async function boot(){
+ startBtn.disabled=true;startBtn.textContent="Starting…";errorBox.style.display="none";errorBox.textContent="";
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera access is unavailable. Open this site over HTTPS in a supported browser.");
+  const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  landmarker=await makeLandmarker(vision);
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"user",width:{ideal:640},height:{ideal:480}}});
+  video.srcObject=stream;await video.play();
+  video.style.display="block";$("#placeholder").style.display="none";
+  canvas.width=video.videoWidth||640;canvas.height=video.videoHeight||480;
+  running=true;lastVideoTime=-1;startBtn.textContent="Stop camera";startBtn.disabled=false;startBtn.onclick=stop;
+  statusEl.textContent="CAMERA ACTIVE";liveDot.classList.add("on");$("#gestureNow").textContent="Hand tracking ready";
+  raf=requestAnimationFrame(loop);
+ }catch(e){
+  console.error(e);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+  if(landmarker){landmarker.close();landmarker=null}
+  statusEl.textContent="CAMERA ERROR";liveDot.classList.remove("on");startBtn.disabled=false;startBtn.textContent="Try again ↗";
+  errorBox.textContent=(e.name==="NotAllowedError"?"Camera permission was denied. Allow camera access in your browser settings, then try again. ":e.name==="NotFoundError"?"No available camera was found. ":"Could not start camera or hand tracking. ")+(e.message||"");
+  errorBox.style.display="block";
+ }
+}
+function stop(){
+ running=false;cancelAnimationFrame(raf);
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+ if(landmarker){landmarker.close();landmarker=null}
+ video.pause();video.srcObject=null;video.style.display="none";$("#placeholder").style.display="block";
+ ctx.clearRect(0,0,canvas.width,canvas.height);cursor.style.display="none";cursor.classList.remove("clicking");
+ statusEl.textContent="CAMERA OFFLINE";liveDot.classList.remove("on");gestureEl.textContent="No input";
+ startBtn.textContent="Enable camera ↗";startBtn.disabled=false;startBtn.onclick=boot;
+ lastScrollY=null;pinchWas=false;
+}
+function loop(){
+ if(!running)return;
+ if(video.readyState>=2&&video.currentTime!==lastVideoTime){
+  const result=landmarker.detectForVideo(video,performance.now());lastVideoTime=video.currentTime;
+  if(result.landmarks?.length){
+   const lm=result.landmarks[0];draw(lm);
+   const fingers=[isUp(lm,8,6),isUp(lm,12,10),isUp(lm,16,14),isUp(lm,20,18)];
+   const fist=!fingers.some(Boolean),two=fingers[0]&&fingers[1]&&!fingers[2]&&!fingers[3],pinch=dist(lm[4],lm[8])<.045&&!fist;
+   if(fist){gestureEl.textContent="PAUSED";lastScrollY=null;pinchWas=false;cursor.classList.remove("clicking")}
+   else if(two){
+    gestureEl.textContent="SCROLL";lastScrollY=lastScrollY??lm[8].y;
+    const dy=lastScrollY-lm[8].y;if(Math.abs(dy)>.006)window.scrollBy({top:dy*850,behavior:"auto"});
+    lastScrollY=lm[8].y;pinchWas=false;cursor.classList.remove("clicking");
+   }else{
+    lastScrollY=null;gestureEl.textContent=pinch?"PINCH / CLICK":"POINT / MOVE";
+    smooth.x+=(lm[8].x-smooth.x)*.34;smooth.y+=(lm[8].y-smooth.y)*.34;
+    const p=movePointer(smooth.x,smooth.y);
+    if(pinch){cursor.classList.add("clicking");if(!pinchWas&&performance.now()-lastClick>500){clickAt(p.px,p.py);lastClick=performance.now()}pinchWas=true}
+    else{cursor.classList.remove("clicking");pinchWas=false}
+   }
+  }else{gestureEl.textContent="Hand not detected";ctx.clearRect(0,0,canvas.width,canvas.height);cursor.style.display="none";pinchWas=false}
+ }
+ raf=requestAnimationFrame(loop);
+}
+startBtn.onclick=boot;
+$("#testButton").addEventListener("click",()=>{clicks++;$("#clickResult").textContent="Activation count: "+clicks+" — gesture input received."});
+window.addEventListener("pagehide",()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});
+</script>
+</body>
+</html>
