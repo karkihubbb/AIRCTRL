@@ -227,7 +227,7 @@ function stop(){
  startBtn.textContent="Enable camera ↗";startBtn.disabled=false;startBtn.onclick=boot;
  lastScrollY=null;pinchWas=false;pinchStartedAt=0;scrollAnchor=null;
 }
-let pinchStartedAt=0,scrollAnchor=null,lastPointerSend=0,smoothedScroll=0;
+let pinchStartedAt=0,pinchClickFired=false,scrollAnchor=null,lastPointerSend=0;
 function loop(){
  if(!running)return;
  if(video.readyState>=2&&video.currentTime!==lastVideoTime){
@@ -259,7 +259,7 @@ function loop(){
      desktopSend("scroll",{amount:clamp(Math.round(movement/9),-4,4)});
      scrollAnchor=lm[9].y;
     }
-    pinchWas=false;pinchStartedAt=0;cursor.classList.remove("clicking");
+    pinchWas=false;pinchStartedAt=0;pinchClickFired=false;cursor.classList.remove("clicking");
    }else{
     scrollAnchor=null;gestureEl.textContent=pinch?"PINCH / HOLD":"POINT / MOVE";
     // Smooth movement and ignore tiny landmark noise.
@@ -274,18 +274,18 @@ function loop(){
     }
     if(pinch){
      cursor.classList.add("clicking");
-     if(!pinchWas){pinchStartedAt=now}
-     if(!pinchWas&&now-pinchStartedAt>=100&&now-lastClick>650){
-      clickAt(p.px,p.py);desktopSend("click");lastClick=now;
+     if(!pinchWas){pinchStartedAt=now;pinchClickFired=false}
+     if(!pinchClickFired&&now-pinchStartedAt>=100&&now-lastClick>650){
+      clickAt(p.px,p.py);desktopSend("click");lastClick=now;pinchClickFired=true;
      }
      pinchWas=true;
     }else{
-     cursor.classList.remove("clicking");pinchWas=false;pinchStartedAt=0;
+     cursor.classList.remove("clicking");pinchWas=false;pinchStartedAt=0;pinchClickFired=false;
     }
    }
   }else{
    gestureEl.textContent="Hand not detected";ctx.clearRect(0,0,canvas.width,canvas.height);
-   cursor.style.display="none";pinchWas=false;pinchStartedAt=0;scrollAnchor=null;
+   cursor.style.display="none";pinchWas=false;pinchStartedAt=0;pinchClickFired=false;scrollAnchor=null;
   }
  }
  raf=requestAnimationFrame(loop);
