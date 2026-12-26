@@ -53,6 +53,15 @@ h1 em{font-style:normal;color:var(--red)}
 .gesture-row small{font-size:10px;color:var(--muted)}
 .gesture-key{font-size:9px;color:#85887f;letter-spacing:.08em}
 .readout{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:145px}
+.bridge-panel{background:#fbfaf7;border:1px solid var(--line);padding:17px}
+.bridge-panel h2{font-size:17px;letter-spacing:-.045em;margin:0}
+.bridge-panel p{font-size:11px;line-height:1.55;color:var(--muted);margin:8px 0 12px}
+.bridge-row{display:flex;gap:7px}
+.bridge-row input{min-width:0;flex:1;border:1px solid var(--line);background:#fff;padding:10px;font:11px ui-monospace,monospace}
+.bridge-row button{border:0;background:var(--ink);color:#fff;padding:0 13px;font-size:10px;font-weight:800;cursor:pointer}
+.bridge-status{font-size:10px;color:var(--muted);margin-top:9px}
+.bridge-status.connected{color:#52751d}
+.bridge-status.error{color:#b33e2b}
 .readout-top{display:flex;justify-content:space-between;align-items:center}
 .readout-value{font-size:clamp(24px,3vw,38px);font-weight:820;letter-spacing:-.07em;margin:13px 0 3px}
 .readout-note{font-size:11px;color:var(--muted);line-height:1.5}
@@ -110,6 +119,12 @@ h1 em{font-style:normal;color:var(--red)}
         <div class="readout-top"><span class="section-label">System note / 03</span><span class="readout-mark">↗</span></div>
         <div><div class="readout-value">Web only.</div><div class="readout-note">This version controls elements and scrolling inside this website. It cannot operate other phone apps or system settings.</div></div>
       </div>
+      <div class="bridge-panel">
+        <div class="side-title"><h2>Desktop bridge</h2><span>05 — LOCAL LINK</span></div>
+        <p>Run the AIRCTRL companion on your laptop, then paste its private pairing token here. This enables system mouse control.</p>
+        <div class="bridge-row"><input id="bridgeToken" type="password" autocomplete="off" placeholder="Pairing token" aria-label="Desktop bridge pairing token"><button id="bridgeConnect">CONNECT</button></div>
+        <div class="bridge-status" id="bridgeStatus" role="status">Not connected · bridge must be running locally</div>
+      </div>
     </aside>
   </section>
   <section class="test-section">
@@ -124,6 +139,32 @@ import {HandLandmarker,FilesetResolver} from "https://cdn.jsdelivr.net/npm/@medi
 const $=s=>document.querySelector(s);
 const video=$("#video"),canvas=$("#overlay"),ctx=canvas.getContext("2d"),startBtn=$("#start"),statusEl=$("#status"),gestureEl=$("#gestureNow"),cursor=$("#handCursor"),errorBox=$("#errorBox"),liveDot=$("#liveDot");
 let landmarker=null,stream=null,running=false,lastVideoTime=-1,pinchWas=false,lastScrollY=null,lastClick=0,smooth={x:.5,y:.5},clicks=0,raf=0;
+let desktopSocket=null,desktopReady=false;
+const bridgeStatus=$("#bridgeStatus"),bridgeToken=$("#bridgeToken"),bridgeConnect=$("#bridgeConnect");
+function desktopSend(action,extra={}){if(desktopReady&&desktopSocket?.readyState===WebSocket.OPEN)desktopSocket.send(JSON.stringify({action,...extra}))}
+function disconnectDesktop(){
+ desktopReady=false;
+ if(desktopSocket){desktopSocket.close();desktopSocket=null}
+ bridgeStatus.textContent="Not connected · bridge must be running locally";
+ bridgeStatus.className="bridge-status";bridgeConnect.textContent="CONNECT";
+}
+bridgeConnect.addEventListener("click",()=>{
+ if(desktopReady){disconnectDesktop();return}
+ const token=bridgeToken.value.trim();
+ if(!token){bridgeStatus.textContent="Enter the token printed by desktop_bridge.py";bridgeStatus.className="bridge-status error";return}
+ bridgeConnect.disabled=true;bridgeStatus.textContent="Connecting to local companion…";
+ try{
+  desktopSocket=new WebSocket("ws://127.0.0.1:8765");
+  desktopSocket.onopen=()=>desktopSocket.send(JSON.stringify({type:"auth",token}));
+  desktopSocket.onmessage=(event)=>{
+   const data=JSON.parse(event.data);
+   if(data.type==="ready"){desktopReady=true;bridgeStatus.textContent="Connected · system mouse control active";bridgeStatus.className="bridge-status connected";bridgeConnect.textContent="DISCONNECT"}
+  };
+  desktopSocket.onerror=()=>{bridgeStatus.textContent="Could not reach local bridge. Check that it is running.";bridgeStatus.className="bridge-status error";bridgeConnect.disabled=false};
+  desktopSocket.onclose=()=>{desktopReady=false;bridgeConnect.disabled=false;bridgeConnect.textContent="CONNECT";if(!bridgeStatus.classList.contains("error")){bridgeStatus.textContent="Connection closed";bridgeStatus.className="bridge-status"}};
+ }catch(e){bridgeStatus.textContent="Browser blocked the local connection.";bridgeStatus.className="bridge-status error"}
+ bridgeConnect.disabled=false;
+});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const isUp=(lm,tip,pip)=>lm[tip].y<lm[pip].y;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -191,13 +232,13 @@ function loop(){
    if(fist){gestureEl.textContent="PAUSED";lastScrollY=null;pinchWas=false;cursor.classList.remove("clicking")}
    else if(two){
     gestureEl.textContent="SCROLL";lastScrollY=lastScrollY??lm[8].y;
-    const dy=lastScrollY-lm[8].y;if(Math.abs(dy)>.006)window.scrollBy({top:dy*850,behavior:"auto"});
+    const dy=lastScrollY-lm[8].y;if(Math.abs(dy)>.006){window.scrollBy({top:dy*850,behavior:"auto"});if(Math.abs(dy)>.012)desktopSend("scroll",{amount:Math.max(-5,Math.min(5,Math.round(dy*55)))})}
     lastScrollY=lm[8].y;pinchWas=false;cursor.classList.remove("clicking");
    }else{
     lastScrollY=null;gestureEl.textContent=pinch?"PINCH / CLICK":"POINT / MOVE";
     smooth.x+=(lm[8].x-smooth.x)*.34;smooth.y+=(lm[8].y-smooth.y)*.34;
     const p=movePointer(smooth.x,smooth.y);
-    if(pinch){cursor.classList.add("clicking");if(!pinchWas&&performance.now()-lastClick>500){clickAt(p.px,p.py);lastClick=performance.now()}pinchWas=true}
+    if(pinch){cursor.classList.add("clicking");if(!pinchWas&&performance.now()-lastClick>500){clickAt(p.px,p.py);desktopSend("click");lastClick=performance.now()}pinchWas=true}
     else{cursor.classList.remove("clicking");pinchWas=false}
    }
   }else{gestureEl.textContent="Hand not detected";ctx.clearRect(0,0,canvas.width,canvas.height);cursor.style.display="none";pinchWas=false}
@@ -206,7 +247,7 @@ function loop(){
 }
 startBtn.onclick=boot;
 $("#testButton").addEventListener("click",()=>{clicks++;$("#clickResult").textContent="Activation count: "+clicks+" — gesture input received."});
-window.addEventListener("pagehide",()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});
+window.addEventListener("pagehide",()=>{if(stream)stream.getTracks().forEach(t=>t.stop());disconnectDesktop()});
 </script>
 </body>
 </html>
