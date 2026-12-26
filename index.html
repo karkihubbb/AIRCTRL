@@ -248,7 +248,7 @@ function loop(){
    // Hysteresis prevents a shaky pinch from repeatedly clicking.
    const pinch=pinchWas?pinchRatio<0.43:pinchRatio<0.29;
    if(fist){
-    gestureEl.textContent="PAUSED";scrollAnchor=null;pinchWas=false;pinchStartedAt=0;
+    gestureEl.textContent="PAUSED";scrollAnchor=null;pinchWas=false;pinchStartedAt=0;pinchClickFired=false;
     cursor.classList.remove("clicking");
    }else if(two){
     gestureEl.textContent="SCROLL";scrollAnchor=scrollAnchor??lm[9].y;
